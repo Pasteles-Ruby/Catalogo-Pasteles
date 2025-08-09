@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <title>Prueba de Conexión a Firebase</title>
+    <meta charset="UTF-8">
+    <script type="importmap">
+    {
+      "imports": {
+        "firebase/": "https://esm.sh/firebase/"
+      }
+    }
+    </script>
+</head>
+<body style="font-family: sans-serif; padding: 2em;">
+    <h1>Prueba de Conexión a Firestore</h1>
+    <p>Revisa la consola del navegador (F12) para ver los resultados.</p>
+    <div id="status" style="font-weight: bold; font-size: 1.2em;">Intentando conectar...</div>
+
+    <script type="module">
+        import { initializeApp } from 'firebase/app';
+        import { getFirestore, collection, getDocs } from "firebase/firestore";
+
+        // --- CONFIGURACIÓN ---
+        // ¡ESTA CONFIGURACIÓN DEBE SER IDÉNTICA A LA DEL PANEL DE ADMIN!
+        const firebaseConfig = {
+          apiKey: "AIzaSyBC9SWCW3ynNzdGeZSddLdYWf9uzgvDRjs",
+          authDomain: "pasteleria-ruby.firebaseapp.com",
+          projectId: "pasteleria-ruby",
+          storageBucket: "pasteleria-ruby.firebasestorage.app",
+          messagingSenderId: "469646147035",
+          appId: "1:469646147035:web:924297a9f3cce2e0eb7bfe"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const statusDiv = document.getElementById('status');
+
+        console.log("Inicializando prueba de conexión...");
+
+        async function testConnection() {
+            try {
+                // Intenta leer la colección 'categories'. No importa si está vacía o no existe.
+                // La llamada en sí misma es la prueba.
+                const querySnapshot = await getDocs(collection(db, "categories"));
+                
+                console.log("¡ÉXITO! Conexión a Firebase establecida.");
+                console.log(`Se encontraron ${querySnapshot.docs.length} documentos en 'categories'.`);
+                statusDiv.textContent = "¡Éxito! La conexión con Firebase funciona correctamente.";
+                statusDiv.style.color = 'green';
+                
+            } catch (error) {
+                console.error("¡FALLÓ LA CONEXIÓN!", error);
+                statusDiv.textContent = `¡Falló la conexión! El error es: ${error.message}`;
+                statusDiv.style.color = 'red';
+                console.log("Recomendación: Asegúrate de haber hecho clic en 'Crear base de datos' en la sección Firestore de la consola de Firebase.");
+            }
+        }
+
+        testConnection();
+    </script>
+</body>
+</html>
